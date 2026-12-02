@@ -24,3 +24,6 @@
 | Patched `128K` `pq2_0m` + MTP `n_max=2` (`Idle=409`) | `256 / 64` | `448.88 MiB` | `42.39 + 16.11 MiB` | `7,812 MiB` (`213 MiB`, WDDM spill) | `34.09 t/s` | `16.32 t/s` | `0.735` (len `2.47`) |
 
 *(Note: Before native `PQ2_0M` MMA prefill, using `GGML_CUDA_FA_PREFILL_F16=131072` + `DraftMax=2` in a 93,920-token OpenCode session spiked VRAM to `7,956 MiB / 69 MiB free` and crawled at `7.93 t/s` prompt processing / `3.96–4.76 t/s` decode. Native `PQ2_0M` MMA prefill removes that F16 pool spike completely.)*
+
+## 3. Op Correctness Verification (`test-backend-ops`)
+* `test-backend-ops.exe test -b CUDA0 -o FLASH_ATTN_EXT -p pq2_0m`: **`365/365` tests passed (`Backend CUDA0: OK`)**, verifying numerical equivalence against the CPU reference across `hsk=128/256`, `GQA=6` (`nr23=[6,1]`), and `nb=1..75`.
