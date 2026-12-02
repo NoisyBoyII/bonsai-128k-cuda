@@ -1,0 +1,31 @@
+diff --git a/ggml/src/ggml-cuda/fattn.cu b/ggml/src/ggml-cuda/fattn.cu
+index d448736..b2f81f4 100644
+--- a/ggml/src/ggml-cuda/fattn.cu
++++ b/ggml/src/ggml-cuda/fattn.cu
+@@ -330,6 +330,8 @@ static void ggml_cuda_flash_attn_ext_mma_f16(ggml_backend_cuda_context & ctx, gg
+             if (ggml_cuda_fattn_mma_kv_native_supported(dst)) {
+                 if (K->type == GGML_TYPE_Q4_0) {
+                     ggml_cuda_flash_attn_ext_mma_f16_switch_ncols2<128, 128, GGML_TYPE_Q4_0>(ctx, dst);
++                } else if (K->type == GGML_TYPE_PQ2_0M) {
++                    ggml_cuda_flash_attn_ext_mma_f16_switch_ncols2<128, 128, GGML_TYPE_PQ2_0M>(ctx, dst);
+                 } else {
+                     ggml_cuda_flash_attn_ext_mma_f16_switch_ncols2<128, 128, GGML_TYPE_Q8_0>(ctx, dst);
+                 }
+@@ -358,6 +360,8 @@ static void ggml_cuda_flash_attn_ext_mma_f16(ggml_backend_cuda_context & ctx, gg
+             if (ggml_cuda_fattn_mma_kv_native_supported(dst)) {
+                 if (K->type == GGML_TYPE_Q4_0) {
+                     ggml_cuda_flash_attn_ext_mma_f16_switch_ncols2<256, 256, GGML_TYPE_Q4_0>(ctx, dst);
++                } else if (K->type == GGML_TYPE_PQ2_0M) {
++                    ggml_cuda_flash_attn_ext_mma_f16_switch_ncols2<256, 256, GGML_TYPE_PQ2_0M>(ctx, dst);
+                 } else {
+                     ggml_cuda_flash_attn_ext_mma_f16_switch_ncols2<256, 256, GGML_TYPE_Q8_0>(ctx, dst);
+                 }
+@@ -714,7 +718,7 @@ static best_fattn_kernel ggml_cuda_get_best_fattn_kernel(const int device, const
+                         return BEST_FATTN_KERNEL_VEC;
+                     }
+                 } else {
+-                    if (Q->ne[1] == 1) {
++                    if (Q->ne[1] == 1 || (Q->ne[1] <= 4 && !ggml_cuda_fattn_mma_kv_native_supported(dst))) {
+                         return BEST_FATTN_KERNEL_VEC;
+                     }
+                 }
